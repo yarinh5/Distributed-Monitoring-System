@@ -1,0 +1,73 @@
+syntax = "proto3";
+
+package monitoring;
+
+// Metric data structure
+message Metric {
+  string name = 1;
+  double value = 2;
+  int64 timestamp = 3;
+  string unit = 4;
+  string node_id = 5;
+}
+
+// Node information
+message Node {
+  string id = 1;
+  string name = 2;
+  string ip_address = 3;
+  int64 last_seen = 4;
+  bool is_online = 5;
+}
+
+// Status levels
+enum StatusLevel {
+  UNKNOWN = 0;
+  OK = 1;
+  WARNING = 2;
+  CRITICAL = 3;
+}
+
+// Status information
+message Status {
+  string node_id = 1;
+  StatusLevel level = 2;
+  string message = 3;
+  int64 timestamp = 4;
+  map<string, double> metrics = 5;
+}
+
+// Collection of metrics from a node
+message MetricCollection {
+  string node_id = 1;
+  repeated Metric metrics = 2;
+  int64 collection_time = 3;
+}
+
+// Response from collector
+message CollectorResponse {
+  bool success = 1;
+  string message = 2;
+  int64 timestamp = 3;
+}
+
+// Status query request
+message StatusQuery {
+  string node_id = 1;  // Empty for all nodes
+  int64 since_timestamp = 2;  // 0 for all time
+}
+
+// Status query response
+message StatusResponse {
+  repeated Status statuses = 1;
+  int64 query_time = 2;
+}
+
+// gRPC service definition
+service MonitoringService {
+  rpc SendMetrics(MetricCollection) returns (CollectorResponse);
+  rpc GetStatus(StatusQuery) returns (StatusResponse);
+  rpc RegisterNode(Node) returns (CollectorResponse);
+  rpc Heartbeat(Node) returns (CollectorResponse);
+}
+
